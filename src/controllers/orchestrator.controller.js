@@ -15,11 +15,16 @@ async function createExecution(req, res) {
         res.status(200).json(result);
 
     } catch (error) {
-        if (error.code === "NOT_IMPLEMENTED") {
-            return res.status(501).json({ message: error.message });
+        console.error(error);
+
+        if (error.code === "UPSTREAM_TIMEOUT") {
+            return res.status(504).json({ message: "Gateway Timeout", detail: error.message });
         }
 
-        console.error(error);
+        if (error.code === "UPSTREAM_ERROR") {
+            return res.status(502).json({ message: "Bad Gateway", detail: error.message });
+        }
+
         res.status(500).json({ message: "Internal server error" });
     }
 }
